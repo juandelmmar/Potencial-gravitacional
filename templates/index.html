@@ -209,6 +209,9 @@ body.light .hi{background:rgba(0,100,200,.06);border-color:rgba(0,100,200,.25)}
 .bs{background:linear-gradient(135deg,rgba(130,60,255,.18),rgba(60,100,255,.08));border-color:rgba(160,80,255,.6);color:#c084fc}
 body.light .bs{color:#7030c0;border-color:rgba(120,60,200,.5)}
 .bs:hover{box-shadow:0 0 24px rgba(160,80,255,.4)}
+.bpdf{background:linear-gradient(135deg,rgba(255,80,80,.14),rgba(255,160,60,.07));border-color:rgba(255,100,80,.6);color:#ff9966}
+body.light .bpdf{color:#cc4400;border-color:rgba(200,80,60,.5)}
+.bpdf:hover{box-shadow:0 0 24px rgba(255,100,80,.4)}
 .spinner{display:none;width:22px;height:22px;margin:auto 0;border:2px solid rgba(0,200,255,.2);border-top-color:var(--cyan);border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
@@ -346,6 +349,7 @@ footer b{color:var(--blue)}
     <h1 class="hero-title">POTENCIAL<br>GRAVITACIONAL</h1>
     <p class="hero-sub">Geodesia Fisica &middot; Armonicos Esfericos &middot; GRS-80 / WGS-84</p>
     <p class="hero-credit">Presentado para: <span>Ing. Miguel Avila</span> &mdash; Universidad Distrital Francisco Jose de Caldas</p>
+    <p class="hero-credit">Elaborado por los cerebros: <span>Juan aragon - 20202025077<span>Sebastian Noguera - 20202025077<span>Juan aragon - 20202025077 </span> &mdash; "Humanos-Dios-Geodestas"</p>
     <div class="hero-formula">
       V(r,&phi;) = KM/r &times; [ Esfera + Achatamiento + Asimetria Ecuatorial ]
     </div>
@@ -388,6 +392,7 @@ footer b{color:var(--blue)}
         <div class="spinner" id="spin"></div>
         <button class="btn bt" onclick="toggleTab()">&#8801; TABLA COMPLETA 0&deg;-90&deg;</button>
         <button class="btn bs" onclick="goSim()">&#9711; SIMULADOR 3D</button>
+        <button class="btn bpdf" id="btn-pdf" onclick="descargarPDF()" style="display:none">&#128462; DESCARGAR PDF</button>
       </div>
     </div>
   </div>
@@ -406,22 +411,48 @@ footer b{color:var(--blue)}
       <div class="card ce">
         <div class="cl">Aporte Esfera (Ord. 0+2)</div>
         <div class="cv" id="ve">--</div>
-        <div class="cu">J &middot; kg&sup1;</div>
+        <div class="cu">J &middot; kg<sup>-1</sup></div>
       </div>
       <div class="card ca">
         <div class="cl">Aporte Achatamiento (Ord. 3+5)</div>
         <div class="cv" id="va">--</div>
-        <div class="cu">J &middot; kg&sup1;</div>
+        <div class="cu">J &middot; kg<sup>-1</sup></div>
       </div>
       <div class="card ci2">
         <div class="cl">Aporte Asimetria Ecuatorial (Ord. 4)</div>
         <div class="cv" id="vi">--</div>
-        <div class="cu">J &middot; kg&sup1;</div>
+        <div class="cu">J &middot; kg<sup>-1</sup></div>
       </div>
       <div class="card ct">
         <div class="cl">&#11088; Potencial Total V(r,&phi;)</div>
         <div class="cv" id="vt">--</div>
-        <div class="cu">J &middot; kg&sup1;</div>
+        <div class="cu">J &middot; kg<sup>-1</sup></div>
+      </div>
+    </div>
+    <!-- FILA APORTES REALES (× KM/r) -->
+    <div style="margin-bottom:10px">
+      <div class="bt2" style="margin-bottom:12px">Aportes Reales &times; KM/r &nbsp;[Contribuci&oacute;n Dimensional Absoluta]</div>
+    </div>
+    <div class="cards" style="margin-bottom:28px">
+      <div class="card ce" style="border-color:rgba(0,200,255,.35)">
+        <div class="cl" style="font-size:8px">Real Esfera (Ord. 0+2) &times; KM/r</div>
+        <div class="cv" id="re">--</div>
+        <div class="cu">J &middot; kg<sup>-1</sup></div>
+      </div>
+      <div class="card ca" style="border-color:rgba(0,245,212,.35)">
+        <div class="cl" style="font-size:8px">Real Achatamiento (Ord. 3+5) &times; KM/r</div>
+        <div class="cv" id="ra">--</div>
+        <div class="cu">J &middot; kg<sup>-1</sup></div>
+      </div>
+      <div class="card ci2" style="border-color:rgba(255,107,26,.35)">
+        <div class="cl" style="font-size:8px">Real Asimetria Ecuat. (Ord. 4) &times; KM/r</div>
+        <div class="cv" id="rai">--</div>
+        <div class="cu">J &middot; kg<sup>-1</sup></div>
+      </div>
+      <div class="card ct" style="border-color:rgba(255,209,102,.35)">
+        <div class="cl" style="font-size:8px">&#9733; Potencial Real Total</div>
+        <div class="cv" id="rt">--</div>
+        <div class="cu">J &middot; kg<sup>-1</sup></div>
       </div>
     </div>
     <div class="obs">
@@ -438,33 +469,33 @@ footer b{color:var(--blue)}
         <tbody>
           <tr>
             <td><span class="bdg">ORDEN 0</span></td>
-            <td class="desc">Esfera pura KM/r</td>
+            <td class="desc">Esfera pura &mdash; GM/r</td>
             <td style="text-align:right;color:var(--blue)" id="o0">--</td>
-            <td class="unit-col">J&middot;kg&minus;&sup1;</td>
+            <td class="unit-col">J&middot;kg<sup>-1</sup></td>
           </tr>
           <tr>
             <td><span class="bdg">ORDEN 2</span></td>
-            <td class="desc">(A2/r²)[1/3 - sin²&phi;] × KM/r</td>
+            <td class="desc">&minus;J<sub>2</sub>&middot;(a/r)²&middot;P<sub>2</sub>(sin&phi;) &times; GM/r</td>
             <td style="text-align:right;color:var(--cyan)" id="o2">--</td>
-            <td class="unit-col">J&middot;kg&minus;&sup1;</td>
+            <td class="unit-col">J&middot;kg<sup>-1</sup></td>
           </tr>
           <tr>
             <td><span class="bdg">ORDEN 3+5</span></td>
-            <td class="desc">Achatamiento A3, A5 × KM/r</td>
+            <td class="desc">[&minus;J<sub>3</sub>&middot;P<sub>3</sub> &minus; J<sub>5</sub>&middot;P<sub>5</sub>] &times; GM/r</td>
             <td style="text-align:right;color:var(--cyan)" id="o35">--</td>
-            <td class="unit-col">J&middot;kg&minus;&sup1;</td>
+            <td class="unit-col">J&middot;kg<sup>-1</sup></td>
           </tr>
           <tr>
             <td><span class="bdg">ORDEN 4</span></td>
-            <td class="desc">Asimetria (A4/r4)[...] × KM/r</td>
+            <td class="desc">&minus;J<sub>4</sub>&middot;(a/r)<sup>4</sup>&middot;P<sub>4</sub>(sin&phi;) &times; GM/r</td>
             <td style="text-align:right;color:var(--orange)" id="o4">--</td>
-            <td class="unit-col">J&middot;kg&minus;&sup1;</td>
+            <td class="unit-col">J&middot;kg<sup>-1</sup></td>
           </tr>
           <tr style="border-top:1px solid var(--border)">
             <td><span class="bdg g">TOTAL</span></td>
-            <td class="desc">V = suma de aportes</td>
+            <td class="desc">V = E + A + AE</td>
             <td style="text-align:right;color:var(--gold);font-size:16px" id="ot">--</td>
-            <td class="unit-col" style="color:var(--gold)">J&middot;kg&minus;&sup1;</td>
+            <td class="unit-col" style="color:var(--gold)">J&middot;kg<sup>-1</sup></td>
           </tr>
         </tbody>
       </table>
@@ -669,8 +700,12 @@ function showRes(d,phi){
   set('rv',fM(d.r)+' m');
   set('ve',fE(d.ae));set('va',fE(d.aa));set('vi',fE(d.aa2));set('vt',fE(d.V));
   set('o0',fN(d.o0,4));set('o2',fN(d.o2,4));set('o35',fE(d.o35));set('o4',fN(d.o4,4));set('ot',fN(d.V,4));
+  // Fila aportes reales (ya están en J/kg = valor dimensional absoluto)
+  set('re',fE(d.r0));set('ra',fE(d.r2));set('rai',fE(d.r35));set('rt',fE(d.rV));
   const sec=$('resultados');sec.style.display='block';
   $('nv-r').style.display='';
+  // Mostrar botón PDF
+  const bp=$('btn-pdf');if(bp)bp.style.display='';
   setTimeout(()=>sec.scrollIntoView({behavior:'smooth',block:'start'}),80);
   mkLatLine();
 }
@@ -791,6 +826,177 @@ function buildLat(phiDeg,hem){
     g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ap),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.2})));
   });
   latGrp=g;simScene.add(g);
+}
+
+/* ══ DESCARGA PDF ══════════════════════════════════════ */
+function descargarPDF(){
+  if(!lastD){alert('Calcule primero el potencial.');return;}
+  const d=lastD;
+  const s=HEM==='S'?'-':'';
+  const phi=s+parseFloat($('inp').value)+'°';
+
+  // Cargar jsPDF dinámicamente si no está cargado
+  function _doPDF(){
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const W=210, M=18, TW=W-2*M;
+    let y=22;
+
+    // Paleta
+    const BLUE=[0,140,220], CYAN=[0,200,180], ORANGE=[220,100,20], GOLD=[180,140,0], DIM=[100,130,160];
+
+    function hline(yy,r,g,b,lw=0.3){doc.setDrawColor(r,g,b);doc.setLineWidth(lw);doc.line(M,yy,W-M,yy);}
+    function box(x,yy,w,h,r,g,b,fill=false){
+      doc.setDrawColor(r,g,b);doc.setLineWidth(0.4);
+      if(fill){doc.setFillColor(r,g,b);doc.roundedRect(x,yy,w,h,2,2,'FD');}
+      else doc.roundedRect(x,yy,w,h,2,2,'S');
+    }
+
+    // ── CABECERA ──────────────────────────────────────────
+    doc.setFillColor(5,15,40);doc.rect(0,0,W,32,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(18);
+    doc.setTextColor(...BLUE);doc.text('POTENCIAL GRAVITACIONAL TERRESTRE',W/2,13,{align:'center'});
+    doc.setFontSize(8.5);doc.setTextColor(...CYAN);
+    doc.text('Geodesia Fisica  ·  GRS-80 / WGS-84  ·  Armonicos Esfericos',W/2,19,{align:'center'});
+    doc.setTextColor(...DIM);
+    doc.text('Universidad Distrital Francisco Jose de Caldas  ·  Ing. Miguel Avila',W/2,25,{align:'center'});
+    y=40;
+
+    // ── PARAMETROS DE ENTRADA ──────────────────────────────
+    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...BLUE);
+    doc.text('PARAMETROS DE ENTRADA',M,y);hline(y+2,...BLUE);y+=7;
+    const params=[
+      ['Latitud geodesica φ', phi],
+      ['Hemisferio', HEM==='N'?'Norte':'Sur'],
+      ['Radio parametrizado r = a(1 - f·sin²φ)', fM(d.r)+' m'],
+      ['KM/r  (Esfera pura)', fN(d.km_r,6)+' J·kg⁻¹'],
+    ];
+    doc.setFontSize(8.5);
+    params.forEach(([lbl,val])=>{
+      doc.setFont('helvetica','normal');doc.setTextColor(...DIM);doc.text(lbl,M,y);
+      doc.setFont('helvetica','bold');doc.setTextColor(220,240,255);doc.text(val,W-M,y,{align:'right'});
+      y+=6;
+    });
+    y+=4;
+
+    // ── CONSTANTES GRS-80 ──────────────────────────────────
+    hline(y,...BLUE,0.2);y+=6;
+    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...BLUE);
+    doc.text('CONSTANTES GRS-80 / WGS-84',M,y);y+=7;
+    const consts=[
+      ['GM — Producto gravitacional geocentrico','3.986 004 418 × 10¹⁴  m³/s²'],
+      ['a  — Semieje mayor del elipsoide','6 378 137.000  m'],
+      ['f  — Aplanamiento  1/f','298.257 222 101'],
+      ['J₂ — Coef. zonal orden 2','1.08263 × 10⁻³'],
+      ['J₃ — Coef. zonal orden 3','−2.53215 × 10⁻⁶'],
+      ['J₄ — Coef. zonal orden 4','−1.61099 × 10⁻⁶'],
+      ['J₅ — Coef. zonal orden 5','−2.27596 × 10⁻⁷'],
+    ];
+    doc.setFontSize(8);
+    consts.forEach(([lbl,val])=>{
+      doc.setFont('helvetica','normal');doc.setTextColor(...DIM);doc.text(lbl,M,y);
+      doc.setFont('helvetica','bold');doc.setTextColor(200,230,200);doc.text(val,W-M,y,{align:'right'});
+      y+=5.5;
+    });
+    y+=5;
+
+    // ── DESARROLLO MATEMATICO ──────────────────────────────
+    hline(y,...CYAN,0.3);y+=7;
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...CYAN);
+    doc.text('DESARROLLO MATEMATICO — EXPANSION EN ARMONICOS ESFERICOS',M,y);y+=8;
+
+    // Modelo general
+    doc.setFontSize(8.5);doc.setTextColor(200,220,240);
+    const formulas=[
+      {title:'Modelo General',body:'V(r,φ) = GM/r · [ 1  −  Σ Jₙ·(a/r)ⁿ·Pₙ(sinφ) ]'},
+      {title:'Radio Parametrizado',body:'r = a·(1 − f·sin²φ)     donde  a = 6 378 137 m  ,  f = 1/298.257 222 101'},
+      {title:'Orden 0  —  Esfera Pura',body:'E = GM / r'},
+      {title:'Orden 2  —  Aplanamiento Principal',body:'A₂ = −J₂·(a/r)²·P₂(sinφ) · GM/r\n    P₂(x) = (3x² − 1)/2'},
+      {title:'Ordenes 3+5  —  Asimetria N-S',body:'A₃₅ = [−J₃·(a/r)³·P₃ − J₅·(a/r)⁵·P₅] · GM/r\n    P₃(x)=(5x³−3x)/2   P₅(x)=(63x⁵−70x³+15x)/8'},
+      {title:'Orden 4  —  Asimetria Ecuatorial',body:'A₄ = −J₄·(a/r)⁴·P₄(sinφ) · GM/r\n    P₄(x) = (35x⁴−30x²+3)/8'},
+      {title:'Potencial Total',body:'V(r,φ) = (E + A₂) + A₃₅ + A₄'},
+    ];
+    formulas.forEach(f2=>{
+      doc.setFont('helvetica','bold');doc.setTextColor(...GOLD);doc.setFontSize(8);
+      doc.text(f2.title+':',M,y);y+=4.5;
+      doc.setFont('courier','normal');doc.setTextColor(200,240,200);doc.setFontSize(8);
+      f2.body.split('\n').forEach(ln=>{doc.text('    '+ln,M,y);y+=4.5;});
+      y+=2;
+    });
+    y+=4;
+
+    // ── CALCULO PASO A PASO ────────────────────────────────
+    hline(y,...ORANGE,0.3);y+=7;
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...ORANGE);
+    doc.text('CALCULO NUMERICO PARA φ = '+phi,M,y);y+=8;
+
+    const steps=[
+      ['1. Radio parametrizado','r = '+fM(d.r)+' m'],
+      ['2. Esfera pura  GM/r','o₀ = '+d.km_r.toExponential(8)+' J·kg⁻¹'],
+      ['3. Aporte Orden 2  (J₂·P₂)','o₂ = '+d.o2.toExponential(8)+' J·kg⁻¹'],
+      ['4. Aportes Orden 3+5  (J₃·P₃ + J₅·P₅)','o₃₅ = '+d.o35.toExponential(8)+' J·kg⁻¹'],
+      ['5. Aporte Orden 4  (J₄·P₄)','o₄ = '+d.o4.toExponential(8)+' J·kg⁻¹'],
+      ['6. Aporte Esfera Total  (o₀ + o₂)','E = '+d.ae.toExponential(8)+' J·kg⁻¹'],
+      ['7. Aporte Achatamiento  (o₃₅)','A = '+d.aa.toExponential(8)+' J·kg⁻¹'],
+      ['8. Aporte Asimetria Ecuat.  (o₄)','AE = '+d.aa2.toExponential(8)+' J·kg⁻¹'],
+      ['9. Potencial Total  V = E + A + AE','V = '+d.V.toExponential(8)+' J·kg⁻¹'],
+    ];
+    doc.setFontSize(8.5);
+    steps.forEach(([lbl,val])=>{
+      doc.setFont('helvetica','normal');doc.setTextColor(...DIM);doc.text(lbl,M,y);
+      doc.setFont('courier','bold');doc.setTextColor(220,255,220);doc.text(val,W-M,y,{align:'right'});
+      y+=6;
+    });
+    y+=5;
+
+    // ── TABLA RESUMEN ──────────────────────────────────────
+    // nueva página si no hay espacio
+    if(y>230){doc.addPage();doc.setFillColor(5,15,40);doc.rect(0,0,W,14,'F');y=22;}
+    hline(y,...CYAN,0.3);y+=7;
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...CYAN);
+    doc.text('TABLA DE APORTES ARMONICOS',M,y);y+=7;
+
+    // encabezado tabla
+    const cols=[M,M+28,M+68,M+108,M+148];
+    const heads=['Termino','Descripcion','Aporte (J·kg⁻¹)','Real × KM/r (J·kg⁻¹)'];
+    doc.setFillColor(10,30,60);doc.rect(M,y-4,TW,7,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...BLUE);
+    heads.forEach((h,i)=>doc.text(h,cols[i],y));
+    y+=5;hline(y,...BLUE,0.2);y+=3;
+
+    const rows=[
+      ['Ord. 0','Esfera pura  GM/r', d.o0.toExponential(6), d.r0.toExponential(6),[...BLUE]],
+      ['Ord. 2','J₂·(a/r)²·P₂(sinφ)', d.o2.toExponential(6), d.r2.toExponential(6),[...CYAN]],
+      ['Ord. 3+5','J₃·P₃ + J₅·P₅', d.o35.toExponential(6), d.r35.toExponential(6),[...CYAN]],
+      ['Ord. 4','J₄·(a/r)⁴·P₄(sinφ)', d.o4.toExponential(6), d.r4.toExponential(6),[...ORANGE]],
+      ['TOTAL','V = E + A + AE', d.V.toExponential(6), d.rV.toExponential(6),[...GOLD]],
+    ];
+    doc.setFontSize(7.5);
+    rows.forEach(([t,desc,ap,re2,col],i)=>{
+      if(i%2===0){doc.setFillColor(8,22,45);doc.rect(M,y-3,TW,6,'F');}
+      doc.setFont('helvetica','bold');doc.setTextColor(...col);doc.text(t,cols[0],y);
+      doc.setFont('helvetica','normal');doc.setTextColor(...DIM);doc.text(desc,cols[1],y);
+      doc.setFont('courier','bold');doc.setTextColor(...col);
+      doc.text(ap,cols[2]+36,y,{align:'right'});
+      doc.text(re2,cols[3]+36,y,{align:'right'});
+      y+=6;
+    });
+    y+=8;
+
+    // ── FIRMA ──────────────────────────────────────────────
+    hline(y,...DIM,0.2);y+=6;
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...DIM);
+    doc.text('Potencial Gravitacional Terrestre  —  Geodesia Fisica',M,y);
+    doc.text('Generado: '+new Date().toLocaleString('es-CO'),W-M,y,{align:'right'});
+
+    doc.save('potencial_gravitacional_phi'+phi.replace(/°/g,'')+'.pdf');
+  }
+
+  if(window.jspdf){_doPDF();return;}
+  const script=document.createElement('script');
+  script.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  script.onload=_doPDF;
+  document.head.appendChild(script);
 }
 
 new IntersectionObserver(entries=>{if(entries[0].isIntersecting)initSim();},{threshold:.05}).observe($('simulador'));
